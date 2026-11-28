@@ -21,6 +21,8 @@ export type Field = {
   tagline: string;
   blurb: string;
   pack?: string;
+  nextUp?: boolean;
+  samples: string[];
   instructors: Instructor[];
   plan: FieldPlan;
 };
@@ -32,6 +34,7 @@ export const fields: Field[] = [
     tagline: 'Talk the game in English.',
     blurb: 'Match-day words, positions, and how a result is described. The pack that is already built.',
     pack: 'Built · 24 words live',
+    samples: ['pass', 'goal', 'match'],
     instructors: [
       {
         id: 'football-1',
@@ -67,6 +70,7 @@ export const fields: Field[] = [
     name: 'Medical English',
     tagline: 'Say it clearly to a patient.',
     blurb: 'Consultation phrases, body systems and patient notes, for students and junior doctors.',
+    samples: ['history', 'symptom', 'referral'],
     instructors: [
       {
         id: 'medicine-1',
@@ -102,6 +106,7 @@ export const fields: Field[] = [
     name: 'Engineering English',
     tagline: 'Specs, drawings and safety.',
     blurb: 'Tolerances, drawings, safety briefings and site handovers, for engineers and technicians.',
+    samples: ['tolerance', 'drawing', 'briefing'],
     instructors: [
       {
         id: 'engineering-1',
@@ -137,6 +142,7 @@ export const fields: Field[] = [
     name: 'Tech English',
     tagline: 'Standups, tickets and reviews.',
     blurb: 'For developers and support teams: explain a bug, write a ticket, survive a code review.',
+    samples: ['blocker', 'ticket', 'deploy'],
     instructors: [
       {
         id: 'tech-1',
@@ -172,6 +178,7 @@ export const fields: Field[] = [
     name: 'Tourism English',
     tagline: 'Guests, bookings and problems.',
     blurb: 'Front desk, bookings and complaints, for anyone working with visitors.',
+    samples: ['check-in', 'request', 'complaint'],
     instructors: [
       {
         id: 'tourism-1',
@@ -206,6 +213,8 @@ export const fields: Field[] = [
     name: 'General English',
     tagline: 'Zero to C1, no field.',
     blurb: 'The core track for anyone who wants English itself: everyday English from A1 up to C1.',
+    nextUp: true,
+    samples: ['hello', 'name', 'time'],
     instructors: [
       {
         id: 'general-1',

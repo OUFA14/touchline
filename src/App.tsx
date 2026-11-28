@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import sourceFiles from './standalone-source.json';
 import { fields, type Field } from './data/fields';
@@ -217,6 +217,11 @@ function WordRows({ words }: { words: Word[] }) {
 
 function Home() {
   const { state } = useProgress();
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  useEffect(() => {
+    setChosenId(readStore<string>(FIELD_KEY));
+  }, []);
+  const chosen = chosenId ? fields.find((field) => field.id === chosenId) : undefined;
   const overall = lessonStats(
     allLessons.flatMap((lesson) => lesson.words),
     state,
@@ -233,8 +238,8 @@ function Home() {
           </h1>
           <p className="tl-lede">
             Pick the field you work or play in, meet the instructors who teach it, and follow a plan that ends
-            with you using English at work. Football is live today with twenty-four words; the other fields are
-            taking names.
+            with you using English at work. Football is live today with twenty-four words, the first thirty
+            general A1 words come next, and the other fields are taking names.
           </p>
           <div className="tl-actions">
             <Btn to="/fields">Choose your field</Btn>
@@ -265,6 +270,15 @@ function Home() {
         </div>
         <PitchArt />
       </section>
+
+      {chosen ? (
+        <div className="tl-resume">
+          <p>
+            You picked <strong>{chosen.name}</strong> last time.
+          </p>
+          <Link to={`/fields/${chosen.id}`}>Continue ↗</Link>
+        </div>
+      ) : null}
 
       <div className="tl-ticker" aria-hidden="true">
         <span>Read the word</span>
@@ -951,6 +965,8 @@ function FieldCard({ field }: { field: Field }) {
         <span className="tl-fieldcard__name">{field.name}</span>
         {field.pack ? (
           <span className="tl-badge tl-badge--live">{field.pack}</span>
+        ) : field.nextUp ? (
+          <span className="tl-badge tl-badge--next">Starts next · A1</span>
         ) : (
           <span className="tl-badge">Plan ready</span>
         )}
@@ -972,6 +988,7 @@ function FieldsPage() {
         title="What do you need English for?"
         lede="Pick the field you work or play in. Every field has its own words, its own instructors and its own plan."
       />
+      <StepRail current={1} />
       <section className="tl-section">
         <div className="tl-fieldgrid">
           {fields.map((field) => (
@@ -979,17 +996,36 @@ function FieldsPage() {
           ))}
         </div>
         <p className="tl-note">
-          Not sure yet? Start with General English, the core track from zero to C1, and add a field later.
+          Two tracks start first: Football English, which is built, and the first 30 general A1 words, coming
+          next. The other four fields are planned and taking names.
         </p>
+      </section>
+      <section className="tl-section tl-section--finder">
+        <FieldFinder />
       </section>
     </>
   );
 }
 
 function FieldPage({ field }: { field: Field }) {
+  useEffect(() => {
+    writeStore(FIELD_KEY, field.id);
+  }, [field.id]);
+
   return (
     <>
       <PageHead kicker={`Your field · ${field.name}`} title={field.tagline} lede={field.blurb} />
+
+      <StepRail current={2} fieldId={field.id} />
+
+      <section className="tl-samples">
+        <Eyebrow>Three words from this pack</Eyebrow>
+        <ul className="tl-chips">
+          {field.samples.map((word) => (
+            <li key={word}>{word}</li>
+          ))}
+        </ul>
+      </section>
 
       <section className="tl-section">
         <div className="tl-section__head">
@@ -1027,7 +1063,7 @@ function FieldPage({ field }: { field: Field }) {
         </p>
       </section>
 
-      <section className="tl-section">
+      <section className="tl-section" id="plan">
         <div className="tl-section__head">
           <div>
             <Eyebrow>Step 3 of 4 · Your plan</Eyebrow>
@@ -1093,12 +1129,18 @@ function SubscribePage({ field }: { field: Field }) {
   const [contact, setContact] = useState('');
   const [start, setStart] = useState('From zero');
   const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const stored = readStore<StoredReservation>(RESERVE_KEY);
+    if (stored && stored.field === field.id) {
+      setName(stored.name);
+      setContact(stored.contact);
+      setStart(stored.start);
+      setDone(true);
+    }
+  }, [field.id]);
+
   const ready = name.trim().length > 0 && contact.trim().length > 0;
-  const startNote: Record<string, string> = {
-    'From zero': 'starting from zero',
-    'I know some words': 'with some words already',
-    'I can hold a conversation': 'able to hold a conversation',
-  };
 
   return (
     <>
@@ -1107,19 +1149,40 @@ function SubscribePage({ field }: { field: Field }) {
         title={`Join ${field.name}`}
         lede="No payment and no card. Tell us who you are, and we come back to you when your field opens."
       />
+      <StepRail current={4} fieldId={field.id} />
       {done ? (
         <section className="tl-section">
           <div className="tl-panel">
             <h2>You're on the list, {name.trim().split(' ')[0]}.</h2>
             <p>
-              We saved your place in {field.name}, {startNote[start]}. Nothing was charged and nothing is
-              subscribed. This demo keeps the reservation on the page only, so a refresh clears it.
+              We saved your place in {field.name}, {startPhrase(start)}. Nothing was charged and nothing is
+              subscribed.
+            </p>
+            <dl className="tl-summary">
+              <div>
+                <dt>Field</dt>
+                <dd>{field.name}</dd>
+              </div>
+              <div>
+                <dt>Name</dt>
+                <dd>{name.trim()}</dd>
+              </div>
+              <div>
+                <dt>Contact</dt>
+                <dd>{contact.trim()}</dd>
+              </div>
+            </dl>
+            <p className="tl-note">
+              This demo keeps the reservation in this browser only: nothing is sent anywhere, and opening the
+              site on another device starts empty.
             </p>
             <div className="tl-actions">
               <Btn to="/fields" variant="outline">
                 Back to the fields
               </Btn>
-              {field.pack ? <Btn to="/levels">Try the football pack</Btn> : null}
+              <button className="tl-btn tl-btn--quiet" type="button" onClick={() => setDone(false)}>
+                <span className="tl-btn__text">Edit my details</span>
+              </button>
             </div>
           </div>
         </section>
@@ -1129,7 +1192,14 @@ function SubscribePage({ field }: { field: Field }) {
             className="tl-form"
             onSubmit={(event) => {
               event.preventDefault();
-              if (ready) setDone(true);
+              if (!ready) return;
+              writeStore(RESERVE_KEY, {
+                field: field.id,
+                name: name.trim(),
+                contact: contact.trim(),
+                start,
+              });
+              setDone(true);
             }}
           >
             <label>
@@ -1165,12 +1235,144 @@ function SubscribePage({ field }: { field: Field }) {
               <span className="tl-btn__icon" aria-hidden="true">↗</span>
             </button>
             <p className="tl-note">
-              No card, no charge. This demo does not send anything to a server; it only shows the confirmation.
+              No card, no charge, and nothing is sent to a server. The reservation stays in this browser so a
+              refresh keeps it.
             </p>
           </form>
         </section>
       )}
     </>
+  );
+}
+
+/* --------------------------------------------------- journey: rail, finder */
+
+const FIELD_KEY = 'tl-field';
+const RESERVE_KEY = 'tl-reserve';
+
+type StoredReservation = { field: string; name: string; contact: string; start: string };
+
+function readStore<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStore(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage can be blocked; the rest of the flow still works */
+  }
+}
+
+function startPhrase(level: string) {
+  if (level === 'From zero') return 'starting from zero';
+  if (level === 'I know some words') return 'with some words already';
+  if (level === 'I can hold a conversation') return 'able to hold a conversation';
+  return level.toLowerCase();
+}
+
+function StepRail({ current, fieldId }: { current: number; fieldId?: string }) {
+  const steps = [
+    { n: 1, label: 'Field', to: '/fields' },
+    { n: 2, label: 'Instructors', to: fieldId ? `/fields/${fieldId}` : '/fields' },
+    { n: 3, label: 'Plan', to: fieldId ? `/fields/${fieldId}#plan` : '/fields' },
+    { n: 4, label: 'Reserve', to: fieldId ? `/subscribe/${fieldId}` : '/fields' },
+  ];
+  return (
+    <nav className="tl-rail" aria-label="Journey progress">
+      {steps.map((step) => (
+        <Link
+          key={step.n}
+          to={step.to}
+          className={cx(
+            'tl-rail__step',
+            step.n === current && 'is-current',
+            step.n < current && 'is-done',
+          )}
+          aria-current={step.n === current ? 'step' : undefined}
+        >
+          <span>{String(step.n).padStart(2, '0')}</span>
+          {step.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+const finderFields = [
+  { label: 'On the pitch', field: 'football' },
+  { label: 'With patients', field: 'medicine' },
+  { label: 'On site, with drawings', field: 'engineering' },
+  { label: 'In code, tickets, reviews', field: 'tech' },
+  { label: 'With guests and visitors', field: 'tourism' },
+  { label: 'Everyday life, no field yet', field: 'general' },
+];
+
+const finderLevels = ['From zero', 'I know some words', 'I can hold a conversation'];
+
+function FieldFinder() {
+  const [pickedField, setPickedField] = useState<string | null>(null);
+  const [pickedLevel, setPickedLevel] = useState<string | null>(null);
+  const field = pickedField ? fields.find((item) => item.id === pickedField) : undefined;
+
+  return (
+    <div className="tl-finder">
+      <div className="tl-finder__head">
+        <Eyebrow>Not sure? Two questions</Eyebrow>
+        <h3>Find your start in ten seconds.</h3>
+      </div>
+      <div className="tl-finder__block">
+        <p className="tl-finder__q">Where will you use English most?</p>
+        <div className="tl-finder__opts">
+          {finderFields.map((option) => (
+            <button
+              key={option.field}
+              type="button"
+              className={cx('tl-chipbtn', pickedField === option.field && 'is-on')}
+              onClick={() => setPickedField(option.field)}
+              aria-pressed={pickedField === option.field}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="tl-finder__block">
+        <p className="tl-finder__q">How much English do you have now?</p>
+        <div className="tl-finder__opts">
+          {finderLevels.map((level) => (
+            <button
+              key={level}
+              type="button"
+              className={cx('tl-chipbtn', pickedLevel === level && 'is-on')}
+              onClick={() => setPickedLevel(level)}
+              aria-pressed={pickedLevel === level}
+            >
+              {level}
+            </button>
+          ))}
+        </div>
+      </div>
+      {field ? (
+        <div className="tl-finder__result">
+          <p className="tl-finder__lead">{field.name} is your start.</p>
+          <p>
+            {field.plan.levels} levels · about {field.plan.weeks} weeks · {field.plan.words} words
+            {pickedLevel ? ` · ${startPhrase(pickedLevel)}` : ''}
+          </p>
+          <Btn to={`/fields/${field.id}`} size="sm">
+            Open {field.name}
+          </Btn>
+        </div>
+      ) : (
+        <p className="tl-finder__hint">Pick one answer above and your field shows up here.</p>
+      )}
+    </div>
   );
 }
 
