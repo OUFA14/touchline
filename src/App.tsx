@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import sourceFiles from './standalone-source.json';
+import { fields, type Field } from './data/fields';
 import {
   allLessons,
   levelForLesson,
@@ -224,26 +225,27 @@ function Home() {
     <>
       <section className="tl-hero">
         <div className="tl-hero__copy">
-          <Eyebrow>Football English · three levels</Eyebrow>
+          <Eyebrow>English for your field · zero to C1</Eyebrow>
           <h1>
-            Know the game.
+            Your field.
             <br />
-            <em>Find the words.</em>
+            <em>Your words.</em>
           </h1>
           <p className="tl-lede">
-            Twenty-four words that come up in every match, in three levels of two short lessons. Read a
-            word, write one sentence, move on. Nothing is graded.
+            Pick the field you work or play in, meet the instructors who teach it, and follow a plan that ends
+            with you using English at work. Football is live today with twenty-four words; the other fields are
+            taking names.
           </p>
           <div className="tl-actions">
-            <Btn to="/learn/match-basics">Start level 1</Btn>
-            <Btn to="/levels" variant="outline">
-              See the three levels
+            <Btn to="/fields">Choose your field</Btn>
+            <Btn to="/learn/match-basics" variant="outline">
+              Try football English
             </Btn>
           </div>
           <dl className="tl-facts">
             <div>
-              <dt>Levels</dt>
-              <dd>03</dd>
+              <dt>Fields</dt>
+              <dd>06</dd>
             </div>
             <div>
               <dt>Lessons</dt>
@@ -270,6 +272,39 @@ function Home() {
         <span>Keep moving</span>
         <span>Read the word</span>
       </div>
+
+      <section className="tl-section">
+        <div className="tl-section__head">
+          <div>
+            <Eyebrow>The way in</Eyebrow>
+            <h2>Four steps, field to plan.</h2>
+          </div>
+          <p>Choose a field, meet its instructors, read the plan, reserve a place. No card at any step.</p>
+        </div>
+        <ol className="tl-journey">
+          <li>
+            <span>01</span>
+            <h3>Choose your field</h3>
+            <p>Football, medicine, engineering, tech, tourism or general English.</p>
+            <Link to="/fields">Open the fields ↗</Link>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Meet the instructors</h3>
+            <p>Each field has its own teachers. The profiles you see now are demo placeholders.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>See the plan</h3>
+            <p>Levels, lessons, words and weeks, with the outcome written out in plain words.</p>
+          </li>
+          <li>
+            <span>04</span>
+            <h3>Reserve a place</h3>
+            <p>Your name and how to reach you. Nothing is charged and no card is asked for.</p>
+          </li>
+        </ol>
+      </section>
 
       <section className="tl-section">
         <div className="tl-section__head">
@@ -897,6 +932,248 @@ function Missing() {
 
 /* ---------------------------------------------------------------- shell */
 
+/* ------------------------------------------------------------- fields flow */
+
+function initialsOf(name: string) {
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .replace('.', '')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+function FieldCard({ field }: { field: Field }) {
+  return (
+    <Link className="tl-fieldcard" to={`/fields/${field.id}`}>
+      <span className="tl-fieldcard__top">
+        <span className="tl-fieldcard__name">{field.name}</span>
+        {field.pack ? (
+          <span className="tl-badge tl-badge--live">{field.pack}</span>
+        ) : (
+          <span className="tl-badge">Plan ready</span>
+        )}
+      </span>
+      <span className="tl-fieldcard__tag">{field.tagline}</span>
+      <span className="tl-fieldcard__meta">
+        {field.plan.levels} levels · {field.plan.lessons} lessons · {field.plan.words} words
+      </span>
+      <span className="tl-fieldcard__go" aria-hidden="true">↗</span>
+    </Link>
+  );
+}
+
+function FieldsPage() {
+  return (
+    <>
+      <PageHead
+        kicker="Step 1 of 4 · Choose your field"
+        title="What do you need English for?"
+        lede="Pick the field you work or play in. Every field has its own words, its own instructors and its own plan."
+      />
+      <section className="tl-section">
+        <div className="tl-fieldgrid">
+          {fields.map((field) => (
+            <FieldCard key={field.id} field={field} />
+          ))}
+        </div>
+        <p className="tl-note">
+          Not sure yet? Start with General English, the core track from zero to C1, and add a field later.
+        </p>
+      </section>
+    </>
+  );
+}
+
+function FieldPage({ field }: { field: Field }) {
+  return (
+    <>
+      <PageHead kicker={`Your field · ${field.name}`} title={field.tagline} lede={field.blurb} />
+
+      <section className="tl-section">
+        <div className="tl-section__head">
+          <div>
+            <Eyebrow>Step 2 of 4 · Your instructors</Eyebrow>
+            <h2>Who teaches {field.name}.</h2>
+          </div>
+          <p>Every field has its own instructors, and they teach the words of that field only.</p>
+        </div>
+        <div className="tl-grid2">
+          {field.instructors.map((instructor) => (
+            <article className="tl-instructor" key={instructor.id}>
+              <div className="tl-instructor__top">
+                <span className="tl-instructor__avatar" aria-hidden="true">
+                  {initialsOf(instructor.name)}
+                </span>
+                <div className="tl-instructor__id">
+                  <h3>{instructor.name}</h3>
+                  <p className="tl-instructor__role">{instructor.role}</p>
+                </div>
+                <span className="tl-badge">Demo profile</span>
+              </div>
+              <p>{instructor.bio}</p>
+              <ul className="tl-chips">
+                {instructor.focus.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <p className="tl-note">
+          These two are placeholder profiles for the demo. Before anyone pays, they are replaced with real
+          teachers who have agreed to teach this field, with their own words on the page.
+        </p>
+      </section>
+
+      <section className="tl-section">
+        <div className="tl-section__head">
+          <div>
+            <Eyebrow>Step 3 of 4 · Your plan</Eyebrow>
+            <h2>
+              {field.plan.levels} levels, about {field.plan.weeks} weeks.
+            </h2>
+          </div>
+          <p>{field.plan.outcome}</p>
+        </div>
+        <dl className="tl-facts">
+          <div>
+            <dt>Levels</dt>
+            <dd>{String(field.plan.levels).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt>Lessons</dt>
+            <dd>{String(field.plan.lessons).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt>Words</dt>
+            <dd>{field.plan.words}</dd>
+          </div>
+          <div>
+            <dt>Weeks</dt>
+            <dd>{field.plan.weeks}</dd>
+          </div>
+        </dl>
+        <ol className="tl-steps">
+          {field.plan.steps.map((step, index) => (
+            <li key={step}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <p>{step}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="tl-actions">
+          {field.pack ? (
+            <Btn to="/levels">Start level 1 now</Btn>
+          ) : (
+            <Btn to={`/subscribe/${field.id}`}>Reserve a place</Btn>
+          )}
+          <Btn to="/fields" variant="outline">
+            Pick another field
+          </Btn>
+        </div>
+      </section>
+
+      <section className="tl-honest">
+        <Eyebrow>Step 4 of 4 · Subscribe</Eyebrow>
+        <h2>Reserve a place in {field.name}.</h2>
+        <p>
+          Nothing is charged on this page and no card is asked for. Reserving puts you on the list for this
+          field, and you hear from us when the pack opens.
+        </p>
+        <Btn to={`/subscribe/${field.id}`}>Reserve my place ↗</Btn>
+      </section>
+    </>
+  );
+}
+
+function SubscribePage({ field }: { field: Field }) {
+  const [name, setName] = useState('');
+  const [contact, setContact] = useState('');
+  const [start, setStart] = useState('From zero');
+  const [done, setDone] = useState(false);
+  const ready = name.trim().length > 0 && contact.trim().length > 0;
+  const startNote: Record<string, string> = {
+    'From zero': 'starting from zero',
+    'I know some words': 'with some words already',
+    'I can hold a conversation': 'able to hold a conversation',
+  };
+
+  return (
+    <>
+      <PageHead
+        kicker="Step 4 of 4 · Reserve a place"
+        title={`Join ${field.name}`}
+        lede="No payment and no card. Tell us who you are, and we come back to you when your field opens."
+      />
+      {done ? (
+        <section className="tl-section">
+          <div className="tl-panel">
+            <h2>You're on the list, {name.trim().split(' ')[0]}.</h2>
+            <p>
+              We saved your place in {field.name}, {startNote[start]}. Nothing was charged and nothing is
+              subscribed. This demo keeps the reservation on the page only, so a refresh clears it.
+            </p>
+            <div className="tl-actions">
+              <Btn to="/fields" variant="outline">
+                Back to the fields
+              </Btn>
+              {field.pack ? <Btn to="/levels">Try the football pack</Btn> : null}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="tl-section">
+          <form
+            className="tl-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (ready) setDone(true);
+            }}
+          >
+            <label>
+              Your name
+              <input
+                type="text"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Seif"
+                autoComplete="name"
+              />
+            </label>
+            <label>
+              Email or WhatsApp
+              <input
+                type="text"
+                value={contact}
+                onChange={(event) => setContact(event.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+            </label>
+            <label>
+              Where are you starting?
+              <select value={start} onChange={(event) => setStart(event.target.value)}>
+                <option>From zero</option>
+                <option>I know some words</option>
+                <option>I can hold a conversation</option>
+              </select>
+            </label>
+            <button className="tl-btn tl-btn--primary" type="submit" disabled={!ready}>
+              <span className="tl-btn__text">Reserve my place</span>
+              <span className="tl-btn__icon" aria-hidden="true">↗</span>
+            </button>
+            <p className="tl-note">
+              No card, no charge. This demo does not send anything to a server; it only shows the confirmation.
+            </p>
+          </form>
+        </section>
+      )}
+    </>
+  );
+}
+
 function Site({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
@@ -922,13 +1199,14 @@ function Site({ children }: { children: React.ReactNode }) {
           <NavLink to="/" end>
             Home
           </NavLink>
+          <NavLink to="/fields">Fields</NavLink>
           <NavLink to="/levels">Levels</NavLink>
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/help">The small print</NavLink>
           <NavLink to="/source">Code</NavLink>
         </nav>
-        <Link className="tl-header-cta" to="/learn/match-basics">
-          Let's play <span aria-hidden="true">↗</span>
+        <Link className="tl-header-cta" to="/fields">
+          Start here <span aria-hidden="true">↗</span>
         </Link>
       </header>
       <main className="tl-main" id="main">
@@ -940,6 +1218,7 @@ function Site({ children }: { children: React.ReactNode }) {
           <p>English through the game you know.</p>
         </div>
         <div className="tl-footer__links">
+          <Link to="/fields">Fields</Link>
           <Link to="/levels">Levels</Link>
           <Link to="/progress">Session controls</Link>
           <Link to="/help">Demo &amp; privacy</Link>
@@ -955,6 +1234,17 @@ function Pages() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/fields" element={<FieldsPage />} />
+      {fields.map((field) => (
+        <Route key={`field-${field.id}`} path={`/fields/${field.id}`} element={<FieldPage field={field} />} />
+      ))}
+      {fields.map((field) => (
+        <Route
+          key={`subscribe-${field.id}`}
+          path={`/subscribe/${field.id}`}
+          element={<SubscribePage field={field} />}
+        />
+      ))}
       <Route path="/levels" element={<LevelsPage />} />
       {levels.map((level) => (
         <Route key={level.id} path={`/levels/${level.id}`} element={<LevelPage level={level} />} />

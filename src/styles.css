@@ -1627,3 +1627,258 @@ body {
 .tl-copy {
   margin: 2px 0 8px;
 }
+
+/* ------------------------------------------------------- fields & journey */
+
+.tl-journey {
+  display: grid;
+  gap: 16px;
+  counter-reset: none;
+}
+
+.tl-journey li {
+  position: relative;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--tl-line);
+  border-radius: 18px;
+  background: var(--tl-surface);
+}
+
+.tl-journey span {
+  display: block;
+  color: var(--tl-lime);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.tl-journey h3 {
+  margin: 8px 0 6px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.tl-journey p {
+  color: var(--tl-muted);
+  font-size: 13px;
+}
+
+.tl-journey a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--tl-lime);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tl-fieldgrid {
+  display: grid;
+  gap: 12px;
+}
+
+.tl-fieldcard {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--tl-line);
+  border-radius: 18px;
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.tl-fieldcard:hover,
+.tl-fieldcard:focus-visible {
+  border-color: var(--tl-lime);
+  transform: translateY(-2px);
+}
+
+.tl-fieldcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tl-fieldcard__name {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tl-fieldcard__tag {
+  color: var(--tl-muted);
+  font-size: 13px;
+}
+
+.tl-fieldcard__meta {
+  color: var(--tl-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tl-fieldcard__go {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  color: var(--tl-lime);
+  font-size: 15px;
+}
+
+.tl-badge {
+  padding: 3px 9px;
+  border: 1px solid var(--tl-line-strong);
+  border-radius: 999px;
+  color: var(--tl-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tl-badge--live {
+  border-color: var(--tl-lime);
+  color: var(--tl-lime);
+}
+
+.tl-instructor {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--tl-line);
+  border-radius: 18px;
+  background: var(--tl-surface);
+}
+
+.tl-instructor + .tl-instructor {
+  margin-top: 12px;
+}
+
+.tl-instructor__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tl-instructor__avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  background: var(--tl-surface-2);
+  border: 1px solid var(--tl-line-strong);
+  color: var(--tl-lav);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tl-instructor__id {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tl-instructor__id h3 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.tl-instructor__role {
+  color: var(--tl-muted);
+  font-size: 12px;
+}
+
+.tl-instructor > p {
+  color: var(--tl-muted);
+  font-size: 13px;
+}
+
+.tl-section .tl-panel {
+  margin: 0;
+}
+
+.tl-form {
+  display: grid;
+  gap: 16px;
+  max-width: 34rem;
+}
+
+.tl-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--tl-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.tl-form input,
+.tl-form select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--tl-line-strong);
+  border-radius: 12px;
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tl-form input:focus-visible,
+.tl-form select:focus-visible {
+  outline: 2px solid var(--tl-lime);
+  outline-offset: 2px;
+}
+
+.tl-form .tl-btn {
+  justify-content: center;
+}
+
+.tl-form .tl-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tl-form .tl-note {
+  margin-top: 0;
+}
+
+@media (min-width: 560px) {
+  .tl-fieldgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tl-journey {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .tl-fieldgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tl-journey {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tl-instructor + .tl-instructor {
+    margin-top: 0;
+  }
+
+  .tl-grid2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
