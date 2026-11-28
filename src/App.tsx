@@ -16,6 +16,8 @@ import {
   ProgressProvider,
   SENTENCE_LIMIT,
   lessonStats,
+  rankFor,
+  ranks,
   useProgress,
   validateSentence,
 } from './state/progress';
@@ -415,7 +417,7 @@ function Home() {
         <h2>Practice, without the hype.</h2>
         <p>
           This is an early learning demo. It records completion, not English accuracy. There is no level
-          test, certificate or AI tutor, and progress lasts only until you refresh the page.
+          test or AI tutor. Your progress is saved in this browser only, and the completion certificate is a demo, not an accredited qualification.
         </p>
         <Link className="tl-textlink" to="/help">
           What this demo does and doesn't do ↗
@@ -685,7 +687,7 @@ function Summary({ lesson }: { lesson: Lesson }) {
         </Btn>
       </div>
       <p className="tl-note">
-        Recording the same word again does not add to the count. Refreshing the page clears this session.
+        Recording the same word again does not add to the count. Progress is saved in this browser only.
       </p>
     </>
   );
@@ -702,7 +704,7 @@ function Dashboard() {
       <PageHead
         kicker="Your touchline"
         title="Keep the momentum."
-        lede="Your current session across all three levels. Refreshing the page clears this progress."
+        lede="Your progress across all three levels, saved in this browser only."
       />
       <div className="tl-stats">
         <div>
@@ -769,6 +771,9 @@ function Dashboard() {
         ))}
       </section>
 
+      <Link className="tl-textlink" to="/profile">
+        See your profile and rank ↗
+      </Link>
       <Link className="tl-textlink" to="/progress">
         Manage session progress ↗
       </Link>
@@ -789,7 +794,7 @@ function ProgressPage() {
       <PageHead
         kicker="Session control"
         title="A clean slate, on your terms."
-        lede="Only the IDs of recorded and skipped words are kept in temporary page memory. No sentences and no names are stored by this demo."
+        lede="Only the IDs of recorded and skipped words are saved, in this browser. No sentences are stored. A name is saved only if you add one on your profile."
       />
       <div className="tl-stats">
         <div>
@@ -816,8 +821,8 @@ function ProgressPage() {
         <section className="tl-panel">
           <h3>Nothing follows you home.</h3>
           <p>
-            Progress stays while you move between pages. Refreshing or closing the page resets it. There
-            is no account, database or local storage for lesson progress.
+            Progress is saved in this browser's local storage, so it survives a refresh. It is not sent to any
+            server and there is no account. Another device or browser starts empty.
           </p>
           <p>
             Leaving a lesson resets its current word position, but the words you recorded stay recorded
@@ -877,10 +882,10 @@ function Help() {
           <h2>What's not here.</h2>
           <ul className="tl-bullets">
             <li>No grammar or spelling correction.</li>
-            <li>No level test, placement test, certificate or learning-outcome claim.</li>
+            <li>No level test, placement test or learning-outcome claim. The completion certificate is a demo, not accredited and not CEFR-certified.</li>
             <li>No audio, video, AI tutor or teacher tools.</li>
             <li>No account, subscription or payment.</li>
-            <li>No permanent lesson-progress storage.</li>
+            <li>Progress is saved only in your own browser. There is no account and no server.</li>
           </ul>
         </section>
         <section className="tl-panel">
@@ -1428,6 +1433,163 @@ function FieldFinder() {
   );
 }
 
+/* ------------------------------------------------------- profile, rank, demo certificate */
+
+const PROFILE_KEY = 'tl-profile';
+type StoredProfile = { name: string };
+
+function Certificate({ level, name }: { level: Level; name: string }) {
+  return (
+    <article className="tl-cert" aria-label={`Demo completion certificate, level ${level.number}`}>
+      <p className="tl-cert__demo">DEMO · NOT ACCREDITED · NOT A QUALIFICATION</p>
+      <p className="tl-cert__kicker">Touchline EN completion certificate</p>
+      <h3>{name || 'Your name here'}</h3>
+      <p>
+        recorded every word of <strong>Level {level.number} · {level.title}</strong> in the Touchline demo course.
+      </p>
+      <p className="tl-cert__fine">
+        Issued by Touchline EN as a learning demo. Not accredited, not CEFR-certified, not an exam result, and no
+        certificate number or signature is issued.
+      </p>
+    </article>
+  );
+}
+
+function ProfilePage() {
+  const { state } = useProgress();
+  const saved = readStore<StoredProfile>(PROFILE_KEY);
+  const [name, setName] = useState(saved?.name ?? '');
+  const [draft, setDraft] = useState(saved?.name ?? '');
+  const [openCert, setOpenCert] = useState<string | null>(null);
+  const overall = lessonStats(
+    allLessons.flatMap((lesson) => lesson.words),
+    state,
+  );
+  const { current, next, toNext } = rankFor(overall.completed);
+  const fieldId = readStore<string>('tl-field');
+  const field = fields.find((f) => f.id === fieldId);
+  const cleanName = draft.trim().slice(0, 40);
+  return (
+    <>
+      <PageHead
+        kicker="Your profile"
+        title="Your touchline."
+        lede="A rank that grows as you record words, and a demo certificate for each finished level. Everything stays in this browser."
+      />
+      <section className="tl-panel tl-profile">
+        <div className="tl-profile__badge" aria-hidden="true">
+          {initialsOf(name || 'You')}
+        </div>
+        <div className="tl-profile__body">
+          <p className="tl-eyebrow">Current rank</p>
+          <h2>{current.name}</h2>
+          <p>{current.note}</p>
+          {field ? <p className="tl-note">Chosen field: {field.name}</p> : null}
+        </div>
+      </section>
+      <section className="tl-panel">
+        <h2>Rank ladder.</h2>
+        <Meter
+          value={overall.completed}
+          total={ranks[ranks.length - 1].min}
+          label={`${overall.completed} of ${ranks[ranks.length - 1].min} words recorded`}
+        />
+        <p className="tl-note">
+          {next
+            ? `${toNext} more ${toNext === 1 ? 'word' : 'words'} recorded to reach ${next.name}.`
+            : 'Top rank reached. Every demo word is recorded.'}
+        </p>
+        <ol className="tl-ladder">
+          {ranks.map((rank) => (
+            <li key={rank.id} className={cx(rank.id === current.id && 'is-current', overall.completed >= rank.min && 'is-done')}>
+              <strong>{rank.name}</strong>
+              <span>{rank.min === 0 ? 'Start' : `${rank.min} words`}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="tl-note">
+          Rank counts words recorded here. It is not a score for your English and it is not compared with other
+          learners.
+        </p>
+      </section>
+      <section className="tl-panel">
+        <h2>Name on your profile.</h2>
+        <form
+          className="tl-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setName(cleanName);
+            writeStore(PROFILE_KEY, { name: cleanName });
+          }}
+        >
+          <label>
+            <span>First name or nickname (optional)</span>
+            <input value={draft} maxLength={40} onChange={(event) => setDraft(event.target.value)} />
+          </label>
+          <button className="tl-btn tl-btn--outline" type="submit">
+            <span className="tl-btn__text">Save name</span>
+          </button>
+        </form>
+        <p className="tl-note">Saved in this browser only. Nothing is sent anywhere.</p>
+      </section>
+      <section className="tl-panel">
+        <h2>Demo completion certificates.</h2>
+        <p className="tl-note">
+          These show that you recorded every word in a level of this demo. They are not accredited, not
+          CEFR-certified and not a test result.
+        </p>
+        <ul className="tl-certlist">
+          {levels.map((level) => {
+            const stats = lessonStats(levelWords(level), state);
+            const done = stats.total > 0 && stats.completed === stats.total;
+            return (
+              <li key={level.id}>
+                <div className="tl-levelrows__top">
+                  <span className="tl-levelrows__num">{level.number}</span>
+                  <span>{level.title}</span>
+                  <span className="tl-levelrows__count">
+                    {stats.completed} of {stats.total}
+                  </span>
+                </div>
+                {done ? (
+                  <>
+                    <button
+                      type="button"
+                      className="tl-btn tl-btn--outline"
+                      aria-expanded={openCert === level.id}
+                      onClick={() => setOpenCert(openCert === level.id ? null : level.id)}
+                    >
+                      <span className="tl-btn__text">{openCert === level.id ? 'Hide certificate' : 'View demo certificate'}</span>
+                    </button>
+                    {openCert === level.id ? (
+                      <>
+                        <Certificate level={level} name={name} />
+                        <button type="button" className="tl-btn tl-btn--primary" onClick={() => window.print()}>
+                          <span className="tl-btn__text">Print or save as PDF</span>
+                        </button>
+                      </>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="tl-note">Locked. Record all {stats.total} words in this level to unlock it.</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <div className="tl-actions">
+        <Btn to="/dashboard" variant="outline">
+          Dashboard
+        </Btn>
+        <Btn to="/progress" variant="quiet">
+          Session controls
+        </Btn>
+      </div>
+    </>
+  );
+}
+
 function Site({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
@@ -1456,6 +1618,7 @@ function Site({ children }: { children: React.ReactNode }) {
           <NavLink to="/fields">Fields</NavLink>
           <NavLink to="/levels">Levels</NavLink>
           <NavLink to="/dashboard">Dashboard</NavLink>
+          <NavLink to="/profile">Profile</NavLink>
           <NavLink to="/help">The small print</NavLink>
           <NavLink to="/source">Code</NavLink>
         </nav>
@@ -1474,11 +1637,12 @@ function Site({ children }: { children: React.ReactNode }) {
         <div className="tl-footer__links">
           <Link to="/fields">Fields</Link>
           <Link to="/levels">Levels</Link>
+          <Link to="/profile">Profile</Link>
           <Link to="/progress">Session controls</Link>
           <Link to="/help">Demo &amp; privacy</Link>
           <Link to="/source">Code &amp; guide</Link>
         </div>
-        <p className="tl-footer__note">Draft learning demo. No grading. Progress resets on refresh.</p>
+        <p className="tl-footer__note">Draft learning demo. No grading. Certificates are demo only, not accredited. Progress stays in this browser.</p>
       </footer>
     </div>
   );
@@ -1510,6 +1674,7 @@ function Pages() {
         <Route key={`summary-${lesson.id}`} path={`/summary/${lesson.id}`} element={<Summary lesson={lesson} />} />
       ))}
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/profile" element={<ProfilePage />} />
       <Route path="/progress" element={<ProgressPage />} />
       <Route path="/help" element={<Help />} />
       <Route path="/source" element={<SourcePage />} />

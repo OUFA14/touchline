@@ -4,6 +4,7 @@ import {
   initialProgress,
   lessonStats,
   progressReducer,
+  rankFor,
   validateSentence,
   wordStatus,
 } from './progress';
@@ -115,5 +116,15 @@ describe('course shape', () => {
     const second = findLesson('the-result')!;
     expect(nextLesson(first)?.id).toBe('the-result');
     expect(nextLesson(second)).toBeUndefined();
+  });
+});
+
+describe('ranks', () => {
+  it('starts at Rookie and reaches Captain at every word', () => {
+    expect(rankFor(0).current.name).toBe('Rookie');
+    expect(rankFor(4).current.name).toBe('Starter');
+    expect(rankFor(11).toNext).toBe(1);
+    expect(rankFor(24).current.name).toBe('Captain');
+    expect(rankFor(24).next).toBeNull();
   });
 });

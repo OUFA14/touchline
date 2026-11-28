@@ -2217,3 +2217,30 @@ body {
     max-width: 360px;
   }
 }
+
+/* profile, rank, demo certificate */
+.tl-profile { display: flex; gap: 18px; align-items: center; }
+.tl-profile__badge { flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--tl-lime); color: var(--tl-ink); display: grid; place-items: center; font-size: 28px; font-weight: 800; letter-spacing: -0.04em; }
+.tl-profile__body h2 { margin: 2px 0 4px; }
+.tl-ladder { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tl-ladder li { padding: 12px; border: 1px solid var(--tl-line); border-radius: 14px; background: var(--tl-surface-2); opacity: 0.6; }
+.tl-ladder li.is-done { opacity: 1; border-color: var(--tl-line-strong); }
+.tl-ladder li.is-current { border-color: var(--tl-lime); box-shadow: inset 0 0 0 1px var(--tl-lime); }
+.tl-ladder strong { display: block; }
+.tl-ladder span { color: var(--tl-muted); font-size: 12px; }
+.tl-certlist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 16px; }
+.tl-certlist li { display: grid; gap: 10px; justify-items: start; }
+.tl-certlist .tl-levelrows__top { width: 100%; }
+.tl-cert { position: relative; width: 100%; padding: 22px; border: 2px dashed var(--tl-lav); border-radius: 18px; background: var(--tl-surface-2); text-align: center; }
+.tl-cert h3 { margin: 6px 0 10px; font-size: 26px; overflow-wrap: anywhere; }
+.tl-cert__demo { margin: 0 0 8px; color: var(--tl-coral); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; }
+.tl-cert__kicker { margin: 0; color: var(--tl-lime); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.tl-cert__fine { margin: 12px 0 0; color: var(--tl-muted); font-size: 12px; }
+@media (min-width: 720px) { .tl-ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media print {
+  .tl-header, .tl-footer, .tl-pagehead, .tl-panel:not(:has(.tl-cert)) , .tl-actions, .tl-skip, .tl-btn, .tl-note { display: none !important; }
+  .tl, .tl-panel { background: #fff !important; border: 0 !important; }
+  .tl-cert { background: #fff; color: #000; border-color: #000; }
+  .tl-cert h3, .tl-cert__kicker, .tl-cert__fine { color: #000; }
+  .tl-certlist li > .tl-levelrows__top, .tl-certlist li > p { display: none !important; }
+}

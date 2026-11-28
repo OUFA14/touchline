@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useMemo,
+  useEffect,
   useReducer,
   type ReactNode,
 } from 'react';
@@ -38,6 +39,45 @@ export function progressReducer(
     case 'reset':
       return initialProgress;
   }
+}
+
+const PROGRESS_KEY = 'tl-progress';
+
+function loadProgress(): ProgressState {
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return initialProgress;
+    const parsed = JSON.parse(raw) as Partial<ProgressState>;
+    const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+    return { completedIds: ids(parsed.completedIds), skippedIds: ids(parsed.skippedIds) };
+  } catch {
+    return initialProgress;
+  }
+}
+
+export interface Rank {
+  id: string;
+  name: string;
+  /** Words recorded needed to hold this rank. */
+  min: number;
+  note: string;
+}
+
+/** Ranks count words recorded in this browser. They are a motivation tool, not a test result. */
+export const ranks: Rank[] = [
+  { id: 'rookie', name: 'Rookie', min: 0, note: 'Welcome to the squad.' },
+  { id: 'starter', name: 'Starter', min: 4, note: 'One full lesson of words recorded.' },
+  { id: 'playmaker', name: 'Playmaker', min: 12, note: 'Half of the demo course recorded.' },
+  { id: 'captain', name: 'Captain', min: 24, note: 'Every demo word recorded.' },
+];
+
+export function rankFor(completed: number): { current: Rank; next: Rank | null; toNext: number } {
+  let index = 0;
+  ranks.forEach((rank, i) => {
+    if (completed >= rank.min) index = i;
+  });
+  const next = ranks[index + 1] ?? null;
+  return { current: ranks[index], next, toNext: next ? next.min - completed : 0 };
 }
 
 export const SENTENCE_LIMIT = 500;
@@ -92,7 +132,14 @@ interface ProgressApi {
 const ProgressContext = createContext<ProgressApi | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(progressReducer, initialProgress);
+  const [state, dispatch] = useReducer(progressReducer, undefined, loadProgress);
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
+    } catch {
+      /* storage can be blocked; progress then lasts for this visit only */
+    }
+  }, [state]);
   const value = useMemo<ProgressApi>(
     () => ({
       state,
