@@ -137,6 +137,23 @@ function PitchArt() {
   );
 }
 
+function FieldArt() {
+  return (
+    <div className="tl-fields-art">
+      <span className="tl-fields-art__tag">Six fields · one method</span>
+      <ul className="tl-fields-art__list">
+        {fields.map((field) => (
+          <li key={field.id} className={cx(field.pack && 'is-live', field.nextUp && 'is-next')}>
+            <span>{field.name.replace(' English', '')}</span>
+            <em>{field.pack ? 'Live' : field.nextUp ? 'Next' : 'Planned'}</em>
+          </li>
+        ))}
+      </ul>
+      <span className="tl-fields-art__foot">Read a word. Write one sentence. Move on.</span>
+    </div>
+  );
+}
+
 function LevelCard({ level }: { level: Level }) {
   const { state } = useProgress();
   const words = levelWords(level);
@@ -230,21 +247,21 @@ function Home() {
     <>
       <section className="tl-hero">
         <div className="tl-hero__copy">
-          <Eyebrow>English for your field · zero to C1</Eyebrow>
+          <Eyebrow>English for your field · A1 to C1</Eyebrow>
           <h1>
             Your field.
             <br />
             <em>Your words.</em>
           </h1>
           <p className="tl-lede">
-            Pick the field you work or play in, meet the instructors who teach it, and follow a plan that ends
-            with you using English at work. Football is live today with twenty-four words, the first thirty
-            general A1 words come next, and the other fields are taking names.
+            Touchline teaches the English of the field you work or play in, from zero to C1, with a teacher for
+            each field and a plan you can read before you commit. Football is live today, the first thirty
+            general A1 words come next, and the other four fields are planned and taking names.
           </p>
           <div className="tl-actions">
             <Btn to="/fields">Choose your field</Btn>
-            <Btn to="/learn/match-basics" variant="outline">
-              Try football English
+            <Btn to="/levels" variant="outline">
+              See the live pack
             </Btn>
           </div>
           <dl className="tl-facts">
@@ -253,11 +270,11 @@ function Home() {
               <dd>06</dd>
             </div>
             <div>
-              <dt>Lessons</dt>
-              <dd>06</dd>
+              <dt>Starting tracks</dt>
+              <dd>02</dd>
             </div>
             <div>
-              <dt>Words</dt>
+              <dt>Words live</dt>
               <dd>24</dd>
             </div>
           </dl>
@@ -268,7 +285,7 @@ function Home() {
             </p>
           ) : null}
         </div>
-        <PitchArt />
+        <FieldArt />
       </section>
 
       {chosen ? (
@@ -284,7 +301,7 @@ function Home() {
         <span>Read the word</span>
         <span>Write the sentence</span>
         <span>Keep moving</span>
-        <span>Read the word</span>
+        <span>Any field</span>
       </div>
 
       <section className="tl-section">
@@ -323,12 +340,47 @@ function Home() {
       <section className="tl-section">
         <div className="tl-section__head">
           <div>
-            <Eyebrow>The ladder</Eyebrow>
-            <h2>Three levels, one step at a time.</h2>
+            <Eyebrow>The fields</Eyebrow>
+            <h2>Six ways in. Pick the one you need.</h2>
           </div>
-          <p>Start at level 1 or jump to the words you need. Levels are stages, not a test.</p>
+          <p>Every field has its own words, its own instructors and its own plan. None of them is a test.</p>
         </div>
-        <div className="tl-level-grid">
+        <div className="tl-fieldgrid">
+          {fields.map((field) => (
+            <FieldCard key={field.id} field={field} />
+          ))}
+        </div>
+        <p className="tl-note">
+          <Link to="/fields">Open the fields page for the full list and the two-question finder ↗</Link>
+        </p>
+      </section>
+
+      <section className="tl-section">
+        <div className="tl-section__head">
+          <div>
+            <Eyebrow>Live today</Eyebrow>
+            <h2>Football English, built end to end.</h2>
+          </div>
+          <p>Three levels, six lessons, twenty-four words. It is the shape every other field follows.</p>
+        </div>
+        <div className="tl-live">
+          <PitchArt />
+          <div className="tl-live__body">
+            <p>
+              Match-day words, positions, and how a result is described. Read a word, write one sentence, move
+              on. Nothing is graded, and nothing is a test.
+            </p>
+            <ul className="tl-live__list">
+              <li>Twenty-four words across six short sessions.</li>
+              <li>Read a word, write one sentence, move on.</li>
+              <li>No audio, no tutor, no grading. Progress stays on your device.</li>
+            </ul>
+            <div className="tl-actions">
+              <Btn to="/levels">See the three levels</Btn>
+            </div>
+          </div>
+        </div>
+        <div className="tl-level-grid tl-live__levels">
           {levels.map((level) => (
             <LevelCard key={level.id} level={level} />
           ))}
@@ -345,7 +397,7 @@ function Home() {
         </div>
         <ol className="tl-steps">
           {[
-            ['Read the word', 'A plain-English definition, an example from a match and a short usage note.'],
+            ['Read the word', 'A plain-English definition, an example from your field and a short usage note.'],
             ['Write your own', 'One sentence using the word, up to 500 characters. It is not saved or graded.'],
             ['Record it', 'Recording counts the word as done. Skipping is kept separate from finishing.'],
             ['See the level', 'Your dashboard shows the words recorded in each level for this session.'],
@@ -1417,7 +1469,7 @@ function Site({ children }: { children: React.ReactNode }) {
       <footer className="tl-footer">
         <div>
           <strong>TOUCHLINE EN</strong>
-          <p>English through the game you know.</p>
+          <p>English for the field you work in.</p>
         </div>
         <div className="tl-footer__links">
           <Link to="/fields">Fields</Link>

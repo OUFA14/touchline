@@ -2092,3 +2092,128 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+/* ------------------------------------------------------- general home hero */
+
+.tl-fields-art {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--tl-line);
+  border-radius: 28px 10px 28px 10px;
+  background: linear-gradient(160deg, var(--tl-surface-2) 0%, var(--tl-surface) 100%);
+}
+
+.tl-fields-art__tag {
+  color: var(--tl-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tl-fields-art__list {
+  display: grid;
+  gap: 8px;
+}
+
+.tl-fields-art__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--tl-line);
+  border-radius: 12px;
+  background: rgba(13, 17, 16, 0.45);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tl-fields-art__list li em {
+  color: var(--tl-muted);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tl-fields-art__list li.is-live {
+  border-color: var(--tl-lime);
+}
+
+.tl-fields-art__list li.is-live em {
+  color: var(--tl-lime);
+}
+
+.tl-fields-art__list li.is-next em {
+  color: var(--tl-lav);
+}
+
+.tl-fields-art__foot {
+  color: var(--tl-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tl-live {
+  display: grid;
+  gap: 24px;
+}
+
+.tl-live__body {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.tl-live__body > p {
+  color: var(--tl-muted);
+  font-size: 14px;
+}
+
+.tl-live__levels {
+  margin-top: 26px;
+}
+
+@media (min-width: 900px) {
+  .tl-live {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 32px;
+  }
+}
+
+.tl-live__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tl-muted);
+  font-size: 14px;
+}
+
+.tl-live__list li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.tl-live__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tl-lime);
+}
+
+@media (min-width: 900px) {
+  .tl-live > .tl-board {
+    max-width: 360px;
+  }
+}
