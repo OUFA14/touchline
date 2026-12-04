@@ -1764,32 +1764,49 @@ const DECOR: Record<string, string[]> = {
 };
 
 /* x, y in percent of the whole page, rotation in degrees, size in px. */
-const DECOR_POS: [number, number, number, number][] = [
-  [46, 22, -12, 56], [60, 12, 10, 48], [52, 58, 6, 50], [33, 87, -8, 54],
-  [3, 92, 12, 52], [93, 8, -6, 50], [95, 52, 9, 54], [76, 90, -10, 52],
-  [41, 44, 8, 46], [68, 70, -12, 48], [24, 8, 7, 46], [86, 30, -7, 44],
-  [31, 6, -9, 46], [57, 33, 11, 50], [64, 47, -7, 48], [80, 86, 9, 50],
-  [8, 84, -11, 50], [60, 94, 6, 46], [90, 68, -9, 52], [44, 72, 10, 48],
-];
-
+/* Wallpaper: the field's icons tiled on an even brick grid (every other row shifted by half a cell). */
 function ThemeDecor() {
   const { theme } = useTheme();
   const icons = DECOR[theme.id];
+  const [box, setBox] = useState({ w: 1280, h: 800 });
+  useEffect(() => {
+    const read = () => setBox({ w: window.innerWidth, h: window.innerHeight });
+    read();
+    window.addEventListener('resize', read);
+    return () => window.removeEventListener('resize', read);
+  }, []);
   if (!icons) return null;
+  const small = box.w <= 700;
+  const size = small ? 28 : 38;
+  const cell = small ? 74 : 104;
+  const rowStep = cell * 0.86;
+  const cols = Math.ceil(box.w / cell) + 1;
+  const rows = Math.ceil(box.h / rowStep) + 1;
+  const tiles = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const idx = (r * 7 + c * 3) % icons.length;
+      const shift = r % 2 ? cell / 2 : 0;
+      tiles.push(
+        <svg
+          key={`${r}-${c}`}
+          viewBox="0 0 24 24"
+          style={{
+            left: c * cell + shift - cell / 2 + (cell - size) / 2,
+            top: r * rowStep + (cell - size) / 4,
+            width: size,
+            height: size,
+            transform: `rotate(${(r + c) % 2 ? 8 : -8}deg)`,
+          }}
+        >
+          <path d={icons[idx]} />
+        </svg>,
+      );
+    }
+  }
   return (
     <div className="tl-decor" aria-hidden="true">
-      {icons.map((d, i) => {
-        const [x, y, r, size] = DECOR_POS[i];
-        return (
-          <svg
-            key={`${theme.id}-${i}`}
-            viewBox="0 0 24 24"
-            style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, transform: `rotate(${r}deg)` }}
-          >
-            <path d={d} />
-          </svg>
-        );
-      })}
+      {tiles}
     </div>
   );
 }
