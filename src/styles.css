@@ -2244,3 +2244,292 @@ body {
   .tl-cert h3, .tl-cert__kicker, .tl-cert__fine { color: #000; }
   .tl-certlist li > .tl-levelrows__top, .tl-certlist li > p { display: none !important; }
 }
+
+/* ----------------------------------------------------- hobby themes (Dec 4) */
+/* Same curriculum for everyone; the hobby only re-skins the look.
+   Default .tl palette above is the football theme. */
+
+html[data-theme='neutral'],
+html[data-theme='neutral'] body {
+  background: #17171c;
+}
+
+html[data-theme='neutral'] .tl {
+  --tl-ink: #17171c;
+  --tl-surface: #1f1f26;
+  --tl-surface-2: #272730;
+  --tl-line: rgba(242, 241, 236, 0.14);
+  --tl-line-strong: rgba(242, 241, 236, 0.3);
+  --tl-text: #f2f1ec;
+  --tl-muted: #a8a6ad;
+  --tl-lime: #ffd166;
+  --tl-lime-hover: #ffdd8a;
+  --tl-lav: #9ec5ff;
+  --tl-coral: #ff7a59;
+}
+
+html[data-theme='football'],
+html[data-theme='football'] body {
+  background: #0d1110;
+}
+
+html[data-theme='cooking'],
+html[data-theme='cooking'] body {
+  background: #fdf6ee;
+}
+
+html[data-theme='cooking'] .tl {
+  --tl-ink: #fdf6ee;
+  --tl-surface: #fffaf3;
+  --tl-surface-2: #f7ecdd;
+  --tl-line: rgba(51, 35, 26, 0.14);
+  --tl-line-strong: rgba(51, 35, 26, 0.3);
+  --tl-text: #33231a;
+  --tl-muted: #8a7565;
+  --tl-lime: #ff5a3c;
+  --tl-lime-hover: #ff7a5c;
+  --tl-lav: #d9a520;
+  --tl-coral: #d6452a;
+}
+
+html[data-theme='cooking'] .tl-wordcard,
+html[data-theme='cooking'] .tl-board {
+  background: linear-gradient(160deg, #ffd166 0%, #ff8a4a 100%);
+  color: #33231a;
+}
+
+html[data-theme='cooking'] .tl-wordcard__def {
+  color: #59331f;
+}
+
+html[data-theme='cooking'] .tl-wordcard__tip {
+  color: #6b4026;
+}
+
+html[data-theme='cooking'] .tl-wordcard blockquote {
+  border-top-color: rgba(51, 35, 26, 0.3);
+  color: #33231a;
+}
+
+html[data-theme='cooking'] .tl-board__pitch rect,
+html[data-theme='cooking'] .tl-board__pitch line,
+html[data-theme='cooking'] .tl-board__pitch circle,
+html[data-theme='cooking'] .tl-board__pitch path {
+  stroke: rgba(51, 35, 26, 0.55);
+}
+
+html[data-theme='cooking'] .tl-error {
+  color: #c23a1f;
+}
+
+html[data-theme='cooking'] .tl-notice {
+  background: #f3e4cf;
+  color: #4a3524;
+}
+
+html[data-theme='music'],
+html[data-theme='music'] body {
+  background: #151021;
+}
+
+html[data-theme='music'] .tl {
+  --tl-ink: #151021;
+  --tl-surface: #1e1830;
+  --tl-surface-2: #282040;
+  --tl-line: rgba(242, 238, 252, 0.14);
+  --tl-line-strong: rgba(242, 238, 252, 0.3);
+  --tl-text: #f2eefc;
+  --tl-muted: #a79fc4;
+  --tl-lime: #bcb4f5;
+  --tl-lime-hover: #d3ccff;
+  --tl-lav: #ff9d6e;
+  --tl-coral: #ff7a59;
+}
+
+/* ------------------------------------------------------------- demo sign-in */
+
+.tl-auth {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+.tl-auth__card {
+  width: min(480px, 100%);
+  padding: 32px;
+  border: 1px solid var(--tl-line);
+  border-radius: 24px;
+  background: var(--tl-surface);
+  display: grid;
+  gap: 18px;
+}
+
+.tl-auth__card h1 {
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+
+.tl-auth .tl-form {
+  display: grid;
+  gap: 14px;
+}
+
+.tl-auth .tl-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--tl-muted);
+}
+
+.tl-auth .tl-form input {
+  padding: 12px 14px;
+  border: 1px solid var(--tl-line-strong);
+  border-radius: 12px;
+  background: var(--tl-surface-2);
+  color: var(--tl-text);
+  font: inherit;
+}
+
+.tl-auth .tl-form input:focus {
+  outline: 2px solid var(--tl-lime);
+  outline-offset: 1px;
+}
+
+.tl-auth__demo {
+  padding: 12px 14px;
+  border: 1px dashed var(--tl-line-strong);
+  border-radius: 12px;
+  color: var(--tl-muted);
+  font-size: 13px;
+}
+
+.tl-auth__demo strong {
+  color: var(--tl-lime);
+}
+
+/* ------------------------------------------------------------ hobby picker */
+
+.tl-hobbygrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.tl-hobbycard {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--tl-line);
+  border-radius: 20px;
+  background: var(--tl-surface);
+  color: var(--tl-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tl-hobbycard:hover,
+.tl-hobbycard:focus-visible {
+  border-color: var(--tl-lime);
+  outline: none;
+}
+
+.tl-hobbycard.is-on {
+  border-color: var(--tl-lime);
+  box-shadow: 0 0 0 1px var(--tl-lime);
+}
+
+.tl-hobbycard strong {
+  font-size: 20px;
+}
+
+.tl-hobbycard span {
+  color: var(--tl-muted);
+  font-size: 14px;
+}
+
+.tl-hobbycard em {
+  font-style: normal;
+  color: var(--tl-lav);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.tl-hobbycard__swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.tl-hobbycard__swatches i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--tl-line-strong);
+}
+
+.tl-hobbycard__tag {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--tl-lime);
+  color: var(--tl-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ footer */
+
+.tl-footer__logout {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.tl-footer__logout:hover {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------- Dec 4 fix-ups */
+
+.tl-hobbygrid {
+  margin: 18px var(--tl-pad) 0;
+}
+
+.tl-auth {
+  padding: 40px var(--tl-pad);
+}
+
+.tl-footer {
+  background: var(--tl-footer-bg, #0a0e0d);
+}
+
+html[data-theme='neutral'] .tl { --tl-footer-bg: #111116; }
+html[data-theme='music'] .tl { --tl-footer-bg: #0f0b19; }
+html[data-theme='cooking'] .tl { --tl-footer-bg: #f3e4cf; }
+html[data-theme='cooking'] .tl-footer strong { color: #d6452a; }
+
+html[data-theme='cooking'] .tl-fields-art__list li {
+  background: rgba(255, 250, 243, 0.8);
+}
+
+html[data-theme='cooking'] .tl-ticker {
+  color: #fffaf3;
+}
+
+.tl-header--bare .tl-nav,
+.tl-header--bare .tl-menu,
+.tl-header--bare .tl-header-cta {
+  display: none;
+}
+
+.tl-hobbycard .tl-hobbycard__tag {
+  color: var(--tl-ink);
+}

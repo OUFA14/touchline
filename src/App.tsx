@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import sourceFiles from './standalone-source.json';
 import { fields, type Field } from './data/fields';
 import {
@@ -21,6 +21,18 @@ import {
   useProgress,
   validateSentence,
 } from './state/progress';
+import {
+  DEMO_PASSWORD,
+  DEMO_USERNAME,
+  ThemeProvider,
+  pickLine,
+  readAuth,
+  readHobby,
+  themes,
+  useTheme,
+  writeAuth,
+  type ThemeId,
+} from './state/theme';
 
 type SourceFile = { name: string; text: string };
 const standalone = (sourceFiles as { standalone: SourceFile[] }).standalone;
@@ -508,6 +520,7 @@ function LevelPage({ level }: { level: Level }) {
 
 function Practice({ lesson }: { lesson: Lesson }) {
   const { state, completeWord, skipWord } = useProgress();
+  const { theme } = useTheme();
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState('');
@@ -530,7 +543,7 @@ function Practice({ lesson }: { lesson: Lesson }) {
   function record() {
     const problem = validateSentence(answer);
     if (problem) {
-      setError(problem);
+      setError(`${pickLine(theme.wrong)} — ${problem}`);
       setNotice('');
       return;
     }
@@ -538,7 +551,7 @@ function Practice({ lesson }: { lesson: Lesson }) {
     setNotice(
       state.completedIds.includes(word.id)
         ? 'Already recorded in this session. The count has not changed.'
-        : 'Recorded. This counts the word. It does not check your English.',
+        : `${pickLine(theme.right)} — Recorded. This counts the word. It does not check your English.`,
     );
     completeWord(word.id);
     setAnswer('');
@@ -884,7 +897,7 @@ function Help() {
             <li>No grammar or spelling correction.</li>
             <li>No level test, placement test or learning-outcome claim. The completion certificate is a demo, not accredited and not CEFR-certified.</li>
             <li>No audio, video, AI tutor or teacher tools.</li>
-            <li>No account, subscription or payment.</li>
+            <li>No subscription or payment. The sign-in is a static demo account, not a real account.</li>
             <li>Progress is saved only in your own browser. There is no account and no server.</li>
           </ul>
         </section>
@@ -986,6 +999,129 @@ function SourceList({ files }: { files: SourceFile[] }) {
       ))}
     </div>
   );
+}
+
+function LoginPage() {
+  const [user, setUser] = useState('');
+  const [pass, setPass] = useState('');
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (user.trim().toLowerCase() === DEMO_USERNAME && pass === DEMO_PASSWORD) {
+      writeAuth(true);
+      navigate(readHobby() ? (from ?? '/') : '/hobby', { replace: true });
+    } else {
+      setError('Not those. This demo has one account: demo / touchline.');
+    }
+  }
+
+  return (
+    <section className="tl-auth">
+      <div className="tl-auth__card">
+        <Eyebrow>Demo sign-in</Eyebrow>
+        <h1>One account, for the preview.</h1>
+        <p className="tl-lede">
+          This sign-in only opens the demo pages on this device. It is not a real account: nothing is
+          checked anywhere else and nothing you type leaves the browser.
+        </p>
+        <form className="tl-form" onSubmit={submit}>
+          <label>
+            <span>Username</span>
+            <input
+              value={user}
+              autoComplete="username"
+              onChange={(event) => setUser(event.target.value)}
+            />
+          </label>
+          <label>
+            <span>Password</span>
+            <input
+              type="password"
+              value={pass}
+              autoComplete="current-password"
+              onChange={(event) => setPass(event.target.value)}
+            />
+          </label>
+          {error ? (
+            <p className="tl-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button className="tl-btn tl-btn--primary" type="submit">
+            <span className="tl-btn__text">Sign in</span>
+            <span className="tl-btn__icon" aria-hidden="true">↗</span>
+          </button>
+        </form>
+        <p className="tl-auth__demo">
+          Demo account, visible here on purpose for the preview: <strong>demo</strong> /{' '}
+          <strong>touchline</strong>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function HobbyPage() {
+  const { theme, choose } = useTheme();
+  const navigate = useNavigate();
+  const options: ThemeId[] = ['football', 'cooking', 'music'];
+  return (
+    <>
+      <PageHead
+        kicker="Pick your hobby"
+        title="Same course, your colors."
+        lede="The lessons and words are identical for everyone. Your hobby sets the look, the stage names and the encouragement lines. You can change it any time."
+      />
+      <div className="tl-hobbygrid">
+        {options.map((id) => {
+          const option = themes[id];
+          const current = theme.id === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              className={cx('tl-hobbycard', current && 'is-on')}
+              onClick={() => {
+                choose(id);
+                navigate('/');
+              }}
+            >
+              <span className="tl-hobbycard__swatches" aria-hidden="true">
+                {option.swatches.map((color) => (
+                  <i key={color} style={{ background: color }} />
+                ))}
+              </span>
+              <strong>{option.name}</strong>
+              <span>{option.blurb}</span>
+              <em>
+                {option.stageNames[0]} → {option.stageNames[3]}
+              </em>
+              {current ? <span className="tl-hobbycard__tag">Current</span> : null}
+            </button>
+          );
+        })}
+      </div>
+      <p className="tl-note">
+        Saved in this browser only. The curriculum, the words and the plans stay the same for every
+        hobby.
+      </p>
+    </>
+  );
+}
+
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  if (!readAuth()) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  return <>{children}</>;
+}
+
+function RequireHobby({ children }: { children: React.ReactNode }) {
+  if (!readHobby()) return <Navigate to="/hobby" replace />;
+  return <>{children}</>;
 }
 
 function Missing() {
@@ -1466,6 +1602,8 @@ function ProfilePage() {
     state,
   );
   const { current, next, toNext } = rankFor(overall.completed);
+  const { theme } = useTheme();
+  const stageName = (rank: (typeof ranks)[number]) => theme.stageNames[ranks.indexOf(rank)] ?? rank.name;
   const fieldId = readStore<string>('tl-field');
   const field = fields.find((f) => f.id === fieldId);
   const cleanName = draft.trim().slice(0, 40);
@@ -1482,7 +1620,7 @@ function ProfilePage() {
         </div>
         <div className="tl-profile__body">
           <p className="tl-eyebrow">Current rank</p>
-          <h2>{current.name}</h2>
+          <h2>{stageName(current)}</h2>
           <p>{current.note}</p>
           {field ? <p className="tl-note">Chosen field: {field.name}</p> : null}
         </div>
@@ -1496,13 +1634,13 @@ function ProfilePage() {
         />
         <p className="tl-note">
           {next
-            ? `${toNext} more ${toNext === 1 ? 'word' : 'words'} recorded to reach ${next.name}.`
+            ? `${toNext} more ${toNext === 1 ? 'word' : 'words'} recorded to reach ${stageName(next)}.`
             : 'Top rank reached. Every demo word is recorded.'}
         </p>
         <ol className="tl-ladder">
           {ranks.map((rank) => (
             <li key={rank.id} className={cx(rank.id === current.id && 'is-current', overall.completed >= rank.min && 'is-done')}>
-              <strong>{rank.name}</strong>
+              <strong>{stageName(rank)}</strong>
               <span>{rank.min === 0 ? 'Start' : `${rank.min} words`}</span>
             </li>
           ))}
@@ -1592,12 +1730,13 @@ function ProfilePage() {
 
 function Site({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const bare = useLocation().pathname === '/login';
   return (
     <div className="tl">
       <a className="tl-skip" href="#main">
         Skip to content
       </a>
-      <header className="tl-header">
+      <header className={cx('tl-header', bare && 'tl-header--bare')}>
         <Link className="tl-brand" to="/">
           TOUCH<span>LINE</span>
           <sup>EN</sup>
@@ -1619,6 +1758,7 @@ function Site({ children }: { children: React.ReactNode }) {
           <NavLink to="/levels">Levels</NavLink>
           <NavLink to="/dashboard">Dashboard</NavLink>
           <NavLink to="/profile">Profile</NavLink>
+          <NavLink to="/hobby">Theme</NavLink>
           <NavLink to="/help">The small print</NavLink>
           <NavLink to="/source">Code</NavLink>
         </nav>
@@ -1638,9 +1778,20 @@ function Site({ children }: { children: React.ReactNode }) {
           <Link to="/fields">Fields</Link>
           <Link to="/levels">Levels</Link>
           <Link to="/profile">Profile</Link>
+          <Link to="/hobby">Change theme</Link>
           <Link to="/progress">Session controls</Link>
           <Link to="/help">Demo &amp; privacy</Link>
           <Link to="/source">Code &amp; guide</Link>
+          <button
+            type="button"
+            className="tl-footer__logout"
+            onClick={() => {
+              writeAuth(false);
+              window.location.assign('/login');
+            }}
+          >
+            Log out (demo)
+          </button>
         </div>
         <p className="tl-footer__note">Draft learning demo. No grading. Certificates are demo only, not accredited. Progress stays in this browser.</p>
       </footer>
@@ -1649,35 +1800,58 @@ function Site({ children }: { children: React.ReactNode }) {
 }
 
 function Pages() {
+  const guarded = (node: React.ReactNode) => (
+    <RequireAuth>
+      <RequireHobby>{node}</RequireHobby>
+    </RequireAuth>
+  );
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/fields" element={<FieldsPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/hobby" element={<RequireAuth><HobbyPage /></RequireAuth>} />
+      <Route path="/" element={guarded(<Home />)} />
+      <Route path="/fields" element={guarded(<FieldsPage />)} />
       {fields.map((field) => (
-        <Route key={`field-${field.id}`} path={`/fields/${field.id}`} element={<FieldPage field={field} />} />
+        <Route
+          key={`field-${field.id}`}
+          path={`/fields/${field.id}`}
+          element={guarded(<FieldPage field={field} />)}
+        />
       ))}
       {fields.map((field) => (
         <Route
           key={`subscribe-${field.id}`}
           path={`/subscribe/${field.id}`}
-          element={<SubscribePage field={field} />}
+          element={guarded(<SubscribePage field={field} />)}
         />
       ))}
-      <Route path="/levels" element={<LevelsPage />} />
+      <Route path="/levels" element={guarded(<LevelsPage />)} />
       {levels.map((level) => (
-        <Route key={level.id} path={`/levels/${level.id}`} element={<LevelPage level={level} />} />
+        <Route
+          key={level.id}
+          path={`/levels/${level.id}`}
+          element={guarded(<LevelPage level={level} />)}
+        />
       ))}
       {allLessons.map((lesson) => (
-        <Route key={`learn-${lesson.id}`} path={`/learn/${lesson.id}`} element={<Practice lesson={lesson} />} />
+        <Route
+          key={`learn-${lesson.id}`}
+          path={`/learn/${lesson.id}`}
+          element={guarded(<Practice lesson={lesson} />)}
+        />
       ))}
       {allLessons.map((lesson) => (
-        <Route key={`summary-${lesson.id}`} path={`/summary/${lesson.id}`} element={<Summary lesson={lesson} />} />
+        <Route
+          key={`summary-${lesson.id}`}
+          path={`/summary/${lesson.id}`}
+          element={guarded(<Summary lesson={lesson} />)}
+        />
       ))}
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/progress" element={<ProgressPage />} />
-      <Route path="/help" element={<Help />} />
-      <Route path="/source" element={<SourcePage />} />
+      <Route path="/dashboard" element={guarded(<Dashboard />)} />
+      <Route path="/profile" element={guarded(<ProfilePage />)} />
+      <Route path="/progress" element={guarded(<ProgressPage />)} />
+      <Route path="/help" element={guarded(<Help />)} />
+      <Route path="/source" element={guarded(<SourcePage />)}/>
       <Route path="*" element={<Missing />} />
     </Routes>
   );
@@ -1686,9 +1860,11 @@ function Pages() {
 export function App() {
   return (
     <ProgressProvider>
-      <Site>
-        <Pages />
-      </Site>
+      <ThemeProvider>
+        <Site>
+          <Pages />
+        </Site>
+      </ThemeProvider>
     </ProgressProvider>
   );
 }
