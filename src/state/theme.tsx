@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-/* Demo sign-in + hobby themes.
+/* Demo sign-in + field themes.
    The demo account below is intentionally hard-coded and visible here:
    Seif asked for a static demo login for the preview build. It is NOT
    real security, it only unlocks the demo pages on this device. */
@@ -17,13 +17,13 @@ export interface Theme {
   id: ThemeId;
   name: string;
   blurb: string;
-  /** Rank ladder names, lowest to highest. Same curriculum for every hobby. */
+  /** Rank ladder names, lowest to highest. One ladder per field. */
   stageNames: [string, string, string, string];
   /** Light Egyptian encouragement shown after recording a word. */
   right: string[];
   /** Light Egyptian nudge shown when a sentence cannot be recorded. */
   wrong: string[];
-  /** Palette preview swatches for the hobby picker. */
+  /** Palette preview swatches for the field picker. */
   swatches: [string, string, string];
 }
 
@@ -31,7 +31,7 @@ export const themes: Record<ThemeId, Theme> = {
   neutral: {
     id: 'neutral',
     name: 'Touchline default',
-    blurb: 'The neutral look before a hobby is picked.',
+    blurb: 'The neutral look before a field is picked.',
     stageNames: ['Rookie', 'Starter', 'Playmaker', 'Captain'],
     right: ['تمام', 'كده صح', 'جميل', 'برافو', 'عاش', 'مظبوط', 'استمر', 'كفاية كده', 'تحسن واضح', 'اللي بعده'],
     wrong: ['لسه', 'جرّب تاني', 'قريبة', 'مش هي', 'ركّز شوية', 'أعدها', 'ببطء', 'هوّن عليك', 'الجملة الأول', 'فكر تاني'],

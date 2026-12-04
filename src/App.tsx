@@ -1038,9 +1038,9 @@ function HobbyPage() {
   return (
     <>
       <PageHead
-        kicker="Pick your hobby"
-        title="Same course, your colors."
-        lede="The lessons and words are identical for everyone. Your hobby sets the look, the stage names and the encouragement lines. You can change it any time."
+        kicker="Pick your field"
+        title="Pick a field, get its look."
+        lede="Each field has its own look, stage names and encouragement lines. Football has its full word pack today. Cooking and Music packs are next. You can change field any time."
       />
       <div className="tl-hobbygrid">
         {options.map((id) => {
@@ -1072,8 +1072,8 @@ function HobbyPage() {
         })}
       </div>
       <p className="tl-note">
-        Saved in this browser only. The curriculum, the words and the plans stay the same for every
-        hobby.
+        Saved in this browser only. Only Football has its own word pack so far, the other fields use
+        it until theirs are written.
       </p>
     </>
   );
@@ -1694,11 +1694,54 @@ function ProfilePage() {
   );
 }
 
+const DECOR: Record<string, { d: string; x: string; y: string; r: number; s: number }[]> = {
+  football: [
+    { d: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 8.5l3 2.2-1.1 3.5h-3.8L9 10.7z M12 8.5V3.2 M15 10.7l5-1.6 M13.9 14.2l3.2 4.4 M10.1 14.2l-3.2 4.4 M9 10.7l-5-1.6', x: '47%', y: '26%', r: -12, s: 64 },
+    { d: 'M4 14a5 5 0 1 0 10 0a5 5 0 0 0-10 0z M13 11h8v3h-6 M9 9V6h3', x: '62%', y: '12%', r: 10, s: 54 },
+    { d: 'M6 21V3 M6 4l12 4-12 4 M3 21h6', x: '53%', y: '60%', r: 6, s: 56 },
+    { d: 'M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z', x: '33%', y: '86%', r: -8, s: 60 },
+  ],
+  cooking: [
+    { d: 'M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z M2 12h2 M20 12h2 M5 10a7 3 0 0 1 14 0 M12 6V4', x: '47%', y: '26%', r: -8, s: 64 },
+    { d: 'M7 20v-6a4 4 0 1 1 2-7.5a4 4 0 0 1 6 0a4 4 0 1 1 2 7.5v6z M7 17h10', x: '62%', y: '12%', r: 8, s: 56 },
+    { d: 'M12 21v-6 M12 15C6 15 6 3 12 3s6 12 0 12 M12 15C9 12 9 6 12 3 M12 15c3-3 3-9 0-12', x: '53%', y: '60%', r: 14, s: 58 },
+    { d: 'M16 5c3 0 4 3 3 7-1.5 5-6 8-12 9 3-3 5-5 6-9 .5-3 1.5-7 3-7z M16 5l1-2', x: '33%', y: '86%', r: -10, s: 56 },
+  ],
+  music: [
+    { d: 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z', x: '47%', y: '26%', r: -8, s: 62 },
+    { d: 'M4 15v-3a8 8 0 0 1 16 0v3 M4 14h4v6H4z M16 14h4v6h-4z', x: '62%', y: '12%', r: 6, s: 58 },
+    { d: 'M13.5 10.5L21 3 M18.5 3H21v2.5 M15 14a5 5 0 1 1-10 0a5 5 0 0 1 10 0z M12 14a2 2 0 1 1-4 0a2 2 0 0 1 4 0z', x: '53%', y: '60%', r: -6, s: 60 },
+    { d: 'M3 6h18v12H3z M8 6v12 M12 6v12 M16 6v12 M6 6v6 M10 6v6 M14 6v6 M18 6v6', x: '33%', y: '86%', r: 8, s: 56 },
+  ],
+};
+
+function ThemeDecor() {
+  const { theme } = useTheme();
+  const icons = DECOR[theme.id];
+  if (!icons) return null;
+  return (
+    <div className="tl-decor" aria-hidden="true">
+      {icons.map((icon, i) => (
+        <svg
+          key={`${theme.id}-${i}`}
+          viewBox="0 0 24 24"
+          width={icon.s}
+          height={icon.s}
+          style={{ left: icon.x, top: icon.y, transform: `rotate(${icon.r}deg)` }}
+        >
+          <path d={icon.d} />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 function Site({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const bare = useLocation().pathname === '/login';
   return (
     <div className="tl">
+      <ThemeDecor />
       <a className="tl-skip" href="#main">
         Skip to content
       </a>
