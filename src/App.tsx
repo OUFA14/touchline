@@ -129,23 +129,19 @@ function PitchArt() {
   return (
     <div className="tl-board">
       <svg className="tl-board__pitch" viewBox="0 0 320 420" aria-hidden="true" focusable="false">
-        <rect x="10" y="10" width="300" height="400" rx="4" />
-        <line x1="10" y1="210" x2="310" y2="210" />
-        <circle cx="160" cy="210" r="48" />
+        <rect x="10" y="10" width="300" height="400" rx="24" />
+        <circle cx="160" cy="210" r="120" />
+        <circle cx="160" cy="210" r="72" />
         <circle cx="160" cy="210" r="3" />
-        <rect x="86" y="10" width="148" height="56" />
-        <rect x="86" y="354" width="148" height="56" />
-        <rect x="122" y="10" width="76" height="22" />
-        <rect x="122" y="388" width="76" height="22" />
-        <path d="M10 34 A 24 24 0 0 0 34 10" />
-        <path d="M286 10 A 24 24 0 0 0 310 34" />
-        <path d="M10 386 A 24 24 0 0 1 34 410" />
-        <path d="M286 410 A 24 24 0 0 0 310 386" />
+        <line x1="10" y1="210" x2="40" y2="210" />
+        <line x1="280" y1="210" x2="310" y2="210" />
+        <line x1="160" y1="10" x2="160" y2="40" />
+        <line x1="160" y1="380" x2="160" y2="410" />
       </svg>
       <span className="tl-board__tag">Your starting three</span>
-      <span className="tl-orb tl-orb--one">pass</span>
-      <span className="tl-orb tl-orb--two">goal</span>
-      <span className="tl-orb tl-orb--three">match</span>
+      <span className="tl-orb tl-orb--one">read</span>
+      <span className="tl-orb tl-orb--two">write</span>
+      <span className="tl-orb tl-orb--three">record</span>
       <span className="tl-board__foot">Small steps. Real practice.</span>
     </div>
   );
@@ -165,31 +161,6 @@ function FieldArt() {
       </ul>
       <span className="tl-fields-art__foot">Read a word. Write one sentence. Move on.</span>
     </div>
-  );
-}
-
-function LevelCard({ level }: { level: Level }) {
-  const { state } = useProgress();
-  const words = levelWords(level);
-  const stats = lessonStats(words, state);
-  return (
-    <article className="tl-level">
-      <div className="tl-level__top">
-        <span className="tl-level__num">{level.number}</span>
-        <span className="tl-level__meta">
-          {level.lessons.length} lessons · {words.length} words
-        </span>
-      </div>
-      <h3>{level.title}</h3>
-      <p>{level.tagline}</p>
-      <Meter value={stats.completed} total={stats.total} label={`${level.title}: ${stats.completed} of ${stats.total} words recorded`} />
-      <p className="tl-level__count">
-        {stats.completed} of {stats.total} words recorded this session
-      </p>
-      <Btn to={`/levels/${level.id}`} variant="outline" size="sm">
-        Open level {level.number}
-      </Btn>
-    </article>
   );
 }
 
@@ -269,8 +240,8 @@ function Home() {
           </h1>
           <p className="tl-lede">
             Touchline teaches the English of the field you work or play in, from zero to C1, with a teacher for
-            each field and a plan you can read before you commit. Football is live today, the first thirty
-            general A1 words come next, and the other four fields are planned and taking names.
+            each field and a plan you can read before you commit. One pack is live today, the first thirty
+            general A1 words come next, and the other fields are planned and taking names.
           </p>
           <div className="tl-actions">
             <Btn to="/fields">Choose your field</Btn>
@@ -373,7 +344,7 @@ function Home() {
         <div className="tl-section__head">
           <div>
             <Eyebrow>Live today</Eyebrow>
-            <h2>Football English, built end to end.</h2>
+            <h2>The first pack, built end to end.</h2>
           </div>
           <p>Three levels, six lessons, twenty-four words. It is the shape every other field follows.</p>
         </div>
@@ -381,8 +352,8 @@ function Home() {
           <PitchArt />
           <div className="tl-live__body">
             <p>
-              Match-day words, positions, and how a result is described. Read a word, write one sentence, move
-              on. Nothing is graded, and nothing is a test.
+              Everyday words for one field, taught the same way every pack will be taught. Read a word, write one
+              sentence, move on. Nothing is graded, and nothing is a test.
             </p>
             <ul className="tl-live__list">
               <li>Twenty-four words across six short sessions.</li>
@@ -390,14 +361,9 @@ function Home() {
               <li>No audio, no tutor, no grading. Progress stays on your device.</li>
             </ul>
             <div className="tl-actions">
-              <Btn to="/levels">See the three levels</Btn>
+              <Btn to="/levels">Open the pack</Btn>
             </div>
           </div>
-        </div>
-        <div className="tl-level-grid tl-live__levels">
-          {levels.map((level) => (
-            <LevelCard key={level.id} level={level} />
-          ))}
         </div>
       </section>
 
