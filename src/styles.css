@@ -2534,13 +2534,13 @@ html[data-theme='cooking'] .tl-ticker {
   color: var(--tl-ink);
 }
 
-/* Field decorations: twelve small outline icons per theme, spread over the whole page, subtle and behind content. */
+/* Field decorations: twenty small outline icons per theme, spread over the whole page, subtle and behind content. */
 .tl { position: relative; }
 .tl-decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.tl-decor svg { position: absolute; fill: none; stroke: var(--tl-lime); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.2; }
-html[data-theme='cooking'] .tl-decor svg { opacity: 0.3; }
+.tl-decor svg { position: absolute; fill: none; stroke: var(--tl-lime); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.36; }
+html[data-theme='cooking'] .tl-decor svg { opacity: 0.45; }
 .tl-header, .tl-main, .tl-footer { position: relative; z-index: 1; }
 @media (max-width: 700px) {
-  .tl-decor svg { opacity: 0.13; width: 32px !important; height: 32px !important; }
-  html[data-theme='cooking'] .tl-decor svg { opacity: 0.2; }
+  .tl-decor svg { opacity: 0.24; width: 32px !important; height: 32px !important; }
+  html[data-theme='cooking'] .tl-decor svg { opacity: 0.34; }
 }
